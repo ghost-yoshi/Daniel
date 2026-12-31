@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Une lettre pour toi</title>
+<meta name="claude:search" content="Une lettre de vœux de fin d’année à faire passer entre amis. On écrit son prénom, on lit la lettre, puis on partage son propre lien. Carte de Nouvel An, chaîne d’amitié.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--nuit:#1b2250;--papier:#fbfaff;--encre:#232949;--or:#f2c14e;--rouge:#b8324f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--nuit:#0d1130;--papier:#1c2244;--encre:#eceefc;--or:#f2c14e;--rouge:#ff8ba3;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nuit);color:var(--encre);font:17px/1.7 Lora,Georgia,serif}
+main{max-width:520px;margin:0 auto;padding:28px 16px 40px}
+section{background:var(--papier);border-radius:4px;padding:28px 22px;border-top:8px dashed var(--or)}
+h1{font:600 2.6rem/1.1 Caveat,cursive;margin:0 0 16px;color:var(--rouge)}
+input,textarea{width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px solid var(--or);padding:8px 0;margin-bottom:18px}
+textarea{font-size:13px;resize:none;word-break:break-all}
+button,a.b{display:block;width:100%;font:600 1rem Lora,Georgia,serif;text-align:center;text-decoration:none;padding:13px;margin-top:10px;border-radius:40px;border:2px solid var(--or);background:var(--or);color:#1b2250;cursor:pointer}
+button.s{background:transparent;color:var(--encre)}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.sig{font:600 2rem Caveat,cursive;margin:6px 0 0}
+.chaine{font-style:italic;font-size:.9rem}
+[hidden]{display:none}
+:root{--nuit:#3b1d5e;--papier:#fff5fa;--encre:#35204a;--or:#ffb3d1;--rouge:#c2306e;color-scheme:light}
+body{background:linear-gradient(#2b1055,#7b3f8c 55%,#f08bad) fixed;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+section{border:3px solid #150c1f;box-shadow:8px 8px 0 var(--or)}
+h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:2px;transform:rotate(-2deg)}
+#lettre:not([hidden]){animation:entree .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes entree{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+#boom{position:fixed;inset:0;display:grid;place-items:center;font:5rem Bangers,cursive;color:#fff;-webkit-text-stroke:3px #150c1f;z-index:6;pointer-events:none;opacity:0}
+#boom.go{animation:boom 1s ease-out}
+@keyframes boom{0%{opacity:1;transform:scale(.2)}40%{opacity:1;transform:scale(1.2) rotate(-6deg)}100%{opacity:0;transform:scale(2)}}
+@media (prefers-reduced-motion:reduce){canvas,#boom{display:none}#lettre{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="accueil">
+<h1>Une lettre t’attend</h1>
+<p id="de"></p>
+<label for="nom">Écris ton prénom pour l’ouvrir</label>
+<input id="nom" maxlength="30" autocomplete="given-name">
+<button id="ouvrir">Ouvrir la lettre</button>
+</section>
+<section id="lettre" hidden>
+<h1 id="salut"></h1>
+<p>Une année se termine ce soir. Elle a eu ses rires, ses galères, ses nuits trop courtes et ses petites victoires. Si tu lis ces mots, c’est que tu comptes pour quelqu’un.</p>
+<p>Merci pour ta présence, tes conseils, tes blagues et même tes messages auxquels on a répondu trois jours plus tard. Pardon si je t’ai blessé ou négligé sans le vouloir.</p>
+<p>Pour 2027, je te souhaite la santé, la paix, la réussite dans ce que tu entreprends et des gens sincères autour de toi. Que tes projets avancent, et que ta famille soit bénie.</p>
+<p>Bonne et heureuse année !</p>
+<p class="sig" id="sig"></p>
+<p class="chaine" id="chaine"></p>
+<hr>
+<p><strong>À ton tour :</strong> envoie cette lettre à tes amis. Elle portera ton prénom.</p>
+<a class="b" id="wa" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+<button class="s" id="copier">Copier mon lien</button>
+<p id="etat" role="status"></p>
+<textarea id="lien" rows="3" readonly aria-label="Mon lien à partager"></textarea>
+</section>
+</main>
+<script>
+const BASE = "https://claude.ai/artifact/FAcqMY9uEd4p7azwS5nXK6";
+const $ = id => document.getElementById(id);
+const code = liste => "c-" + [...new TextEncoder().encode(liste.join("|"))].map(b => b.toString(16).padStart(2,"0")).join("");
+function lire(){
+  const m = location.hash.match(/^#c-((?:[0-9a-f]{2})+)$/);
+  if(!m) return ["Daniel"];
+  return new TextDecoder().decode(Uint8Array.from(m[1].match(/../g), h => parseInt(h,16))).split("|").filter(Boolean);
+}
+const chaine = lire();
+const auteur = chaine[chaine.length-1] || "Daniel";
+$("de").textContent = auteur + " a pensé à toi en cette fin d’année.";
+function ouvrir(){
+  const nom = $("nom").value.replace(/\|/g,"").trim();
+  if(!nom){ $("nom").placeholder = "Ton prénom d’abord"; $("nom").focus(); return; }
+  $("salut").textContent = "Cher(e) " + nom + ",";
+  $("sig").textContent = "Avec toute mon amitié, " + auteur;
+  const suite = nom === auteur ? chaine : [...chaine, nom].slice(-8);
+  $("chaine").textContent = "Cette lettre est passée par : " + suite.join(", ") + ".";
+  const url = BASE + "#" + code(suite);
+  $("lien").value = url;
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(nom + " t’a envoyé une lettre de fin d’année 💌 " + url);
+  $("accueil").hidden = true; $("lettre").hidden = false; scrollTo(0,0);
+}
+$("ouvrir").onclick = ouvrir;
+$("nom").onkeydown = e => { if(e.key === "Enter") ouvrir(); };
+$("copier").onclick = async () => {
+  try{ await navigator.clipboard.writeText($("lien").value); $("etat").textContent = "Lien copié."; }
+  catch(e){ $("lien").select(); $("etat").textContent = "Appuie longuement sur le lien ci-dessous pour le copier."; }
+};
+</script>
+<canvas id="fx"></canvas><div id="boom" aria-hidden="true">2027 !</div>
+<script>
+(()=>{
+const BROS=false, c=document.getElementById("fx"), x=c.getContext("2d");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+let W,H; const taille=()=>{W=c.width=innerWidth;H=c.height=innerHeight}; taille(); addEventListener("resize",taille);
+const R=Math.random, fond=Array.from({length:45},()=>({x:R()*innerWidth,y:R()*innerHeight,r:3+R()*5,v:.5+R()*1.5,a:R()*6}));
+let eclats=[];
+function feu(px,py){const h=BROS?20+R()*30:300+R()*90;for(let i=0;i<50;i++){const a=R()*6.28,v=1+R()*5;eclats.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:1,h})}}
+(function boucle(){
+  x.clearRect(0,0,W,H);
+  for(const p of fond){
+    p.a+=.02; p.y+=BROS?-p.v*2:p.v; p.x+=Math.sin(p.a);
+    if(p.y>H+10)p.y=-10; if(p.y<-10)p.y=H+10;
+    x.fillStyle=BROS?"rgba(255,160,40,.7)":"rgba(255,183,213,.85)";
+    x.beginPath(); x.ellipse(p.x,p.y,BROS?p.r/3:p.r,BROS?p.r*1.6:p.r/2,BROS?0:p.a,0,6.28); x.fill();
+  }
+  eclats=eclats.filter(e=>e.t>0);
+  for(const e of eclats){e.x+=e.dx;e.y+=e.dy;e.dy+=.05;e.t-=.012;x.fillStyle=`hsla(${e.h},100%,65%,${Math.max(e.t,0)})`;x.fillRect(e.x,e.y,4,4)}
+  requestAnimationFrame(boucle);
+})();
+let fait=false;
+new MutationObserver(()=>{
+  if(fait||document.getElementById("lettre").hidden) return; fait=true;
+  document.getElementById("boom").classList.add("go");
+  for(let i=0;i<6;i++) setTimeout(()=>feu(R()*W,R()*H*.6),i*350);
+}).observe(document.getElementById("lettre"),{attributes:true});
+addEventListener("pointerdown",e=>feu(e.clientX,e.clientY));
+})();
+</script>
+</body>
+</html>
